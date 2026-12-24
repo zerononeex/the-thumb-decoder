@@ -7,116 +7,273 @@
 <meta name="description" content="Decode Alexander: swipe yes or no, get the answer.">
 <style>
   :root{
-    --bg:#fff7e8; --ink:#25304a; --muted:#6b7590; --card:#ffffff;
-    --yes:#2fae72; --no:#ef6a5e; --accent:#ffb703;
-    --shadow:0 14px 34px rgba(37,48,74,.16);
+    --cream:#FFF7E8;
+    --blush:#FFD6E8;
+    --mint:#BDE8CF;
+    --blue:#CDEFFD;
+    --butter:#FFF0B8;
+    --ink:#25304A;
+    --muted:#5B647D;
+    --card:#FFFFFF;
+    --yes-bg:#AEE3C6;
+    --yes-ink:#1D4735;
+    --yes-stamp:#1F8E5E;
+    --no-bg:#FFB8B0;
+    --no-ink:#5C2220;
+    --no-stamp:#D6534D;
+    --warn-bg:#FFF0EE;
+    --warn-border:#F8B9B2;
+    --shadow:0 12px 28px rgba(37,48,74,.10), 0 2px 8px rgba(37,48,74,.05);
+    --shadow-soft:0 6px 18px rgba(37,48,74,.08);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0}
+  html,body{margin:0;padding:0;overflow-x:hidden}
   body{
-    font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-    background:
-      radial-gradient(circle at 12% 8%, rgba(255,214,232,.55) 0 90px, transparent 91px),
-      radial-gradient(circle at 92% 22%, rgba(205,239,253,.6) 0 110px, transparent 111px),
-      radial-gradient(circle at 85% 92%, rgba(189,232,207,.5) 0 120px, transparent 121px),
-      radial-gradient(rgba(255,183,213,.35) 2.2px, transparent 2.6px),
-      radial-gradient(rgba(140,200,240,.30) 2.2px, transparent 2.6px),
-      var(--bg);
-    background-size:auto,auto,auto,44px 44px,44px 44px,auto;
-    background-position:0 0,0 0,0 0,0 0,22px 22px,0 0;
-    color:var(--ink); min-height:100dvh;
+    position:relative;
+    font-family:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,sans-serif;
+    background-color:var(--cream);
+    background-image:
+      radial-gradient(circle at 14px 14px, rgba(255,214,232,.42) 2.2px, transparent 2.4px),
+      radial-gradient(circle at 46px 46px, rgba(205,239,253,.52) 2.2px, transparent 2.4px),
+      radial-gradient(760px 440px at 90% -6%, rgba(255,240,184,.72) 0, transparent 62%),
+      radial-gradient(680px 460px at -8% 104%, rgba(205,239,253,.65) 0, transparent 58%),
+      radial-gradient(540px 380px at 96% 72%, rgba(255,214,232,.46) 0, transparent 55%),
+      radial-gradient(500px 340px at 8% 30%, rgba(189,232,207,.35) 0, transparent 55%);
+    background-size:64px 64px, 64px 64px, auto, auto, auto, auto;
+    color:var(--ink);
+    min-height:100dvh;
   }
-  .wrap{max-width:560px;margin:0 auto;padding:20px 18px calc(28px + env(safe-area-inset-bottom))}
-  header{display:flex;align-items:center;gap:12px;margin:6px 2px 4px}
-  .logo{width:62px;height:62px;border-radius:20px;object-fit:cover;box-shadow:0 6px 16px rgba(37,48,74,.16)}
-  h1{font-size:24px;margin:0;letter-spacing:-.02em}
-  .sub{color:var(--muted);font-size:13.5px;white-space:nowrap;margin:2px 0 0}
-  .topbar{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:10px}
-  .backbtn{border:0;background:#fff;color:var(--ink);font:inherit;font-weight:700;font-size:15px;
-    padding:10px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(37,48,74,.12);cursor:pointer}
+
+  /* Pure CSS nursery sky accents: low-contrast clouds & twinkle stars */
+  .sky-decor{
+    position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;
+  }
+  .cloud{
+    position:absolute;border-radius:999px;background:rgba(255,255,255,.68);
+  }
+  .cloud::before,.cloud::after{
+    content:"";position:absolute;border-radius:50%;background:inherit;
+  }
+  .cloud-a{width:116px;height:36px;top:38px;right:-16px}
+  .cloud-a::before{width:52px;height:52px;top:-24px;left:18px}
+  .cloud-a::after{width:40px;height:40px;top:-16px;right:18px}
+  .cloud-b{width:98px;height:30px;top:240px;left:-24px;opacity:.75}
+  .cloud-b::before{width:44px;height:44px;top:-20px;left:18px}
+  .cloud-b::after{width:34px;height:34px;top:-12px;right:16px}
+  .cloud-c{width:110px;height:34px;bottom:76px;right:-22px;opacity:.72}
+  .cloud-c::before{width:48px;height:48px;top:-22px;left:16px}
+  .cloud-c::after{width:38px;height:38px;top:-14px;right:18px}
+  .star{
+    position:absolute;width:14px;height:14px;
+    background:var(--butter);opacity:.72;
+    clip-path:polygon(50% 0%,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0% 50%,37% 37%);
+  }
+  .star-a{top:96px;left:12%;width:16px;height:16px}
+  .star-b{top:148px;right:14%;width:12px;height:12px;background:var(--blush)}
+  .star-c{bottom:168px;left:10%;width:14px;height:14px;background:var(--blue)}
+  .star-d{bottom:260px;right:9%;width:15px;height:15px;background:var(--mint)}
+
+  .wrap{
+    position:relative;z-index:1;
+    max-width:560px;margin:0 auto;
+    padding:18px 16px calc(30px + env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  header{
+    display:flex;align-items:center;gap:14px;
+    margin:4px 0 4px;padding:10px 14px;
+    background:rgba(255,255,255,.76);
+    border:1.5px solid rgba(255,255,255,.92);
+    border-radius:26px;
+    box-shadow:var(--shadow-soft);
+  }
+  h1{font-size:24px;font-weight:900;margin:0;letter-spacing:-.02em;line-height:1.15}
+  .sub{color:var(--muted);font-size:14.5px;font-weight:600;margin:3px 0 0;line-height:1.3}
+
+  /* Navigation bar */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-top:10px}
+  .backbtn{
+    border:1.5px solid rgba(37,48,74,.08);
+    background:#fff;color:var(--ink);font:inherit;font-weight:800;font-size:15px;
+    padding:10px 16px;border-radius:999px;box-shadow:var(--shadow-soft);cursor:pointer;
+    transition:transform .14s ease-out, background-color .14s ease-out;
+  }
   .backbtn:active{transform:scale(.97)}
-  .crumb{color:var(--muted);font-weight:700;font-size:14px;text-align:right}
+  .crumb{color:var(--muted);font-weight:800;font-size:14px;text-align:right}
   .hidden{display:none!important}
+  button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+  /* Shared illustration frame + graceful pastel SVG placeholder */
+  .ico-box{
+    position:relative;display:inline-flex;align-items:center;justify-content:center;
+    flex-shrink:0;border-radius:50%;
+  }
+  .ico-box .ico-bg{
+    position:absolute;inset:4%;width:92%;height:92%;pointer-events:none;
+  }
+  .ico-box .ico-fallback-art{opacity:0;transition:opacity .2s ease-out}
+  .ico-box.is-missing .ico-fallback-art{opacity:1}
+  .ico-box.is-missing img{display:none}
+  .ico-box img{
+    position:relative;z-index:1;width:100%;height:100%;
+    object-fit:contain;display:block;
+    user-select:none;-webkit-user-drag:none;
+  }
+
+  .ico-logo{width:56px;height:56px}
+  .ico-menu{width:80px;height:80px}
+  .ico-hero{width:148px;height:148px;margin:0 auto 12px}
+  .ico-inline{width:66px;height:66px}
 
   /* Home menu */
-  .whatsup{font-size:38px;font-weight:900;letter-spacing:-.03em;margin:14px 2px 4px}
-  .whatsub{color:var(--muted);font-size:16px;margin:0 2px 18px}
+  .whatsup{font-size:36px;font-weight:900;letter-spacing:-.03em;margin:12px 2px 4px;line-height:1.1}
+  .whatsub{color:var(--muted);font-size:15.5px;line-height:1.45;margin:0 2px 16px}
   .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .menu button{
-    border:0;cursor:pointer;text-align:left;font:inherit;color:var(--ink);
-    background:var(--card);border-radius:22px;padding:18px 16px;box-shadow:var(--shadow);
-    animation:rise .26s ease-out both;
+    border:1.5px solid rgba(255,255,255,.92);
+    cursor:pointer;text-align:left;font:inherit;color:var(--ink);
+    background:var(--card-tint, var(--card));
+    border-radius:26px;padding:16px 14px 16px;
+    box-shadow:var(--shadow);
+    display:flex;flex-direction:column;align-items:flex-start;
+    animation:rise .24s ease-out both;
+    transition:transform .14s ease-out, box-shadow .14s ease-out;
   }
   .menu button:active{transform:scale(.97)}
-  .menu .ico{width:100%;height:104px;object-fit:cover;border-radius:16px;display:block;margin-bottom:10px}
-  .menu button:nth-child(1){background:#fff0f5}.menu button:nth-child(2){background:#fff8dc}
-  .menu button:nth-child(3){background:#eafaf0}.menu button:nth-child(4){background:#eafaf0}
-  .menu button:nth-child(5){background:#f0ebff}.menu button:nth-child(6){background:#fff0f5}
-  .menu button:nth-child(7){background:#fff8dc}.menu button:nth-child(8){background:#eaf4ff}
-  .menu .wide .ico{height:120px}
-  .menu .t{font-size:18px;font-weight:800;line-height:1.2;display:block}
-  .menu .d{font-size:13.5px;color:var(--muted);line-height:1.35;display:block;margin-top:4px}
-  .menu .wide{grid-column:1/-1}
+  .menu .ico-menu{margin-bottom:8px}
+  .menu .t{font-size:17.5px;font-weight:900;line-height:1.2;display:block}
+  .menu .d{font-size:14px;color:var(--muted);line-height:1.35;display:block;margin-top:5px}
+  .menu .wide{
+    grid-column:1/-1;
+    flex-direction:row;align-items:center;gap:14px;padding:14px 16px;
+  }
+  .menu .wide .ico-menu{margin-bottom:0;width:76px;height:76px}
+  .menu .wide .copy{flex:1;min-width:0}
+
+  /* Pale pastel card tints */
+  .tint-blush{--card-tint:#FFF1F7}
+  .tint-butter{--card-tint:#FFF9E2}
+  .tint-blue{--card-tint:#EEF9FF}
+  .tint-mint{--card-tint:#EDF9F2}
+  .tint-cream{--card-tint:#FFFBF2}
+  .tint-sky{--card-tint:#F2F6FF}
+
   @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
   /* Question card */
-  .stage{margin-top:8px}
+  .stage{margin-top:6px}
   .qcard{
-    position:relative;background:var(--card);border-radius:28px;box-shadow:var(--shadow);
-    padding:34px 26px 30px;min-height:340px;display:flex;flex-direction:column;justify-content:center;
+    position:relative;
+    background:linear-gradient(180deg,#FFFFFF 0%, #FFFDF8 100%);
+    border:2px solid rgba(255,255,255,.95);
+    border-radius:30px;box-shadow:var(--shadow);
+    padding:30px 22px 28px;min-height:368px;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
     touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;
     animation:rise .24s ease-out both;
   }
-  .qcard .ico{width:168px;height:168px;object-fit:cover;border-radius:28px;display:block;margin:0 auto 16px;box-shadow:0 10px 24px rgba(37,48,74,.14)}
-  .qcard .q{font-size:30px;font-weight:900;line-height:1.2;text-align:center;letter-spacing:-.02em}
-  .qcard .hint{color:var(--muted);font-size:16px;line-height:1.45;text-align:center;margin-top:14px}
-  .stamp{
-    position:absolute;top:20px;font-weight:900;font-size:26px;letter-spacing:.06em;
-    border:4px solid currentColor;border-radius:12px;padding:2px 12px;opacity:0;pointer-events:none;
+  .qcard:active{cursor:grabbing}
+  .qcard .q{
+    font-size:clamp(28px, 7.2vw, 31px);font-weight:900;line-height:1.18;
+    text-align:center;letter-spacing:-.02em;color:var(--ink);
   }
-  .stamp.yes{right:20px;color:var(--yes);transform:rotate(10deg)}
-  .stamp.no{left:20px;color:var(--no);transform:rotate(-10deg)}
-  .swipehint{display:flex;justify-content:space-between;color:var(--muted);font-weight:800;
-    font-size:14px;margin:14px 6px 0}
-  .yn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .qcard .hint{
+    color:var(--muted);font-size:15.5px;line-height:1.45;
+    text-align:center;margin-top:14px;max-width:34ch;
+  }
+  .stamp{
+    position:absolute;top:18px;font-weight:900;font-size:24px;letter-spacing:.06em;
+    border:4px solid currentColor;border-radius:14px;padding:3px 12px;
+    background:rgba(255,255,255,.9);opacity:0;pointer-events:none;z-index:2;
+  }
+  .stamp.yes{right:18px;color:var(--yes-stamp);transform:rotate(10deg)}
+  .stamp.no{left:18px;color:var(--no-stamp);transform:rotate(-10deg)}
+  .swipehint{
+    display:flex;justify-content:space-between;gap:8px;
+    color:var(--muted);font-weight:800;font-size:14px;margin:14px 6px 0;
+  }
+  .yn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
   .yn button{
-    border:0;cursor:pointer;font:inherit;font-size:22px;font-weight:900;color:#fff;
-    border-radius:22px;padding:20px 10px;box-shadow:var(--shadow);
+    border:2px solid rgba(255,255,255,.85);
+    cursor:pointer;font:inherit;font-size:22px;font-weight:900;
+    border-radius:24px;padding:20px 12px;min-height:68px;
+    box-shadow:var(--shadow);
+    transition:transform .14s ease-out;
   }
   .yn button:active{transform:scale(.97)}
-  .yn .no{background:var(--no)} .yn .yes{background:var(--yes)}
+  .yn .no{background:var(--no-bg);color:var(--no-ink)}
+  .yn .yes{background:var(--yes-bg);color:var(--yes-ink)}
 
   /* Answer card */
-  .acard{background:var(--card);border-radius:28px;box-shadow:var(--shadow);
-    padding:30px 26px 26px;animation:rise .24s ease-out both}
-  .acard .ico{width:168px;height:168px;object-fit:cover;border-radius:28px;display:block;margin:0 auto;box-shadow:0 10px 24px rgba(37,48,74,.14)}
-  .acard .warnimg{width:100%;height:150px;object-fit:cover;border-radius:18px;display:block;margin:14px 0 2px}
-  .acard h2{font-size:28px;font-weight:900;text-align:center;margin:10px 0 6px;letter-spacing:-.02em;line-height:1.2}
-  .acard .lead{text-align:center;color:var(--muted);font-size:16px;line-height:1.45;margin:0 0 6px}
-  .acard ul{margin:16px 0 4px;padding:0;list-style:none}
+  .acard{
+    background:linear-gradient(180deg,#FFFFFF 0%, #FFFDF9 100%);
+    border:2px solid rgba(255,255,255,.95);
+    border-radius:30px;box-shadow:var(--shadow);
+    padding:26px 20px 24px;
+    animation:rise .24s ease-out both;
+  }
+  .acard .ico-wrap{display:flex;justify-content:center}
+  .acard h2{
+    font-size:28px;font-weight:900;text-align:center;
+    margin:4px 0 6px;letter-spacing:-.02em;line-height:1.18;
+  }
+  .acard .lead{text-align:center;color:var(--muted);font-size:16px;line-height:1.45;margin:0 0 8px}
+  .acard ul{margin:14px 0 4px;padding:0;list-style:none}
   .acard li{
-    background:#fff7e8;border-radius:16px;padding:13px 15px;margin:9px 0;
-    font-size:16.5px;line-height:1.45;
+    background:var(--cream);
+    border:1px solid rgba(37,48,74,.05);
+    border-radius:18px;padding:13px 15px;margin:9px 0;
+    font-size:16px;line-height:1.45;
   }
   .acard li b{font-weight:800}
-  .acard .warn{background:#ffe9e7}
+  .acard .warn{
+    background:var(--warn-bg);
+    border:1.5px solid var(--warn-border);
+  }
+  .acard .warn-with-img{
+    display:flex;align-items:center;gap:12px;
+  }
+  .acard .warn-with-img .warn-copy{flex:1;min-width:0}
   .actions{display:grid;gap:11px;margin-top:20px}
   .actions button{
-    border:0;cursor:pointer;font:inherit;font-size:17px;font-weight:800;border-radius:18px;
-    padding:16px 14px;background:var(--ink);color:#fff;
+    border:0;cursor:pointer;font:inherit;font-size:17px;font-weight:800;border-radius:20px;
+    padding:16px 16px;background:var(--ink);color:#fff;
+    box-shadow:var(--shadow-soft);
+    transition:transform .14s ease-out;
   }
-  .actions button.secondary{background:#eef1f8;color:var(--ink)}
+  .actions button.secondary{background:#EEF3FB;color:var(--ink)}
   .actions button:active{transform:scale(.97)}
-  footer{color:var(--muted);font-size:13.5px;text-align:center;margin-top:26px;line-height:1.5}
+
+  footer{
+    color:var(--muted);font-size:14px;text-align:center;
+    margin-top:24px;padding:0 6px;line-height:1.5;
+  }
+
+  @media (max-width:360px){
+    .menu{gap:10px}
+    .menu button{padding:14px 12px}
+    .ico-menu{width:72px;height:72px}
+  }
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
   }
 </style>
 </head>
 <body>
+<div class="sky-decor" aria-hidden="true">
+  <span class="cloud cloud-a"></span>
+  <span class="cloud cloud-b"></span>
+  <span class="cloud cloud-c"></span>
+  <span class="star star-a"></span>
+  <span class="star star-b"></span>
+  <span class="star star-c"></span>
+  <span class="star star-d"></span>
+</div>
+
 <div class="wrap">
   <header>
-    <img class="logo" src="assets/icons/logo-thumb-decoder.webp" alt="Baby giving a thumbs up beside a magnifying glass">
+    <span class="ico-box ico-logo" id="headerLogo"></span>
     <div>
       <h1>The Thumb Decoder</h1>
       <p class="sub">Alexander sends signals. You decode them.</p>
@@ -124,7 +281,7 @@
   </header>
 
   <div class="topbar">
-    <button class="backbtn hidden" id="backBtn">← Back</button>
+    <button type="button" class="backbtn hidden" id="backBtn">← Back</button>
     <div class="crumb" id="crumb"></div>
   </div>
 
@@ -136,27 +293,192 @@
 <script>
 "use strict";
 
+/* ---------- Custom pastel baby illustrations ---------- */
+const ICONS = {
+  "logo-thumb-decoder":{
+    src:"assets/icons/logo-thumb-decoder.png",
+    alt:"Pastel illustration of a happy toddler in a mint-green onesie sucking his left thumb",
+    blob:"#BDE8CF",
+    motif:"star"
+  },
+  "cranky-crying":{
+    src:"assets/icons/cranky-crying.png",
+    alt:"Pastel illustration of a cranky crying toddler in a mint-green onesie with small teardrops",
+    blob:"#FFD6E8",
+    motif:"cloud"
+  },
+  "hungry-highchair":{
+    src:"assets/icons/hungry-highchair.png",
+    alt:"Pastel illustration of a toddler in a mint-green onesie climbing up toward his high chair",
+    blob:"#FFF0B8",
+    motif:"hearts"
+  },
+  "snack-food":{
+    src:"assets/icons/snack-food.png",
+    alt:"Pastel illustration of a happy toddler in a high chair with yogurt, cheese, crackers, and a muffin",
+    blob:"#FFF0B8",
+    motif:"hearts"
+  },
+  "pizza-three":{
+    src:"assets/icons/pizza-three.png",
+    alt:"Pastel illustration of a toddler holding a pepperoni slice beside cheese, pepperoni, and Hawaiian pizzas",
+    blob:"#FFE9C8",
+    motif:"star"
+  },
+  "diaper":{
+    src:"assets/icons/diaper.png",
+    alt:"Pastel illustration of a toddler sitting beside a folded diaper and a woven basket of wipes",
+    blob:"#CDEFFD",
+    motif:"cloud"
+  },
+  "wandering-crawling":{
+    src:"assets/icons/wandering-crawling.png",
+    alt:"Pastel illustration of a curious toddler in a mint-green onesie crawling forward exploring",
+    blob:"#BDE8CF",
+    motif:"star"
+  },
+  "screens-tablet":{
+    src:"assets/icons/screens-tablet.png",
+    alt:"Pastel illustration of a toddler sitting calmly watching a baby-blue tablet",
+    blob:"#CDEFFD",
+    motif:"cloud"
+  },
+  "thumb-sucking":{
+    src:"assets/icons/thumb-sucking.png",
+    alt:"Pastel illustration of a sleepy toddler sucking his left thumb while holding a pink blanket",
+    blob:"#FFD6E8",
+    motif:"moon"
+  },
+  "schedule-clock":{
+    src:"assets/icons/schedule-clock.png",
+    alt:"Pastel illustration of a smiling toddler beside a round pastel storybook clock",
+    blob:"#FFF0B8",
+    motif:"star"
+  },
+  "older-boys":{
+    src:"assets/icons/older-boys.png",
+    alt:"Pastel illustration of the toddler sitting happily between his two smiling older brothers",
+    blob:"#BDE8CF",
+    motif:"hearts"
+  },
+  "nap-bottle-bed":{
+    src:"assets/icons/nap-bottle-bed.png",
+    alt:"Pastel illustration of a sleepy toddler tucked in bed sipping a warm milk bottle",
+    blob:"#CDEFFD",
+    motif:"moon"
+  },
+  "cuddle-hand":{
+    src:"assets/icons/cuddle-hand.png",
+    alt:"Pastel illustration of a toddler sucking his left thumb while reaching his right hand to hold yours",
+    blob:"#FFD6E8",
+    motif:"hearts"
+  },
+  "screen-break-play":{
+    src:"assets/icons/screen-break-play.png",
+    alt:"Pastel illustration of a happy toddler taking a screen break to play with pastel blocks and a ball",
+    blob:"#BDE8CF",
+    motif:"blocks"
+  },
+  "happy-fine":{
+    src:"assets/icons/happy-fine.png",
+    alt:"Pastel illustration of a cheerful toddler smiling happily with both arms raised",
+    blob:"#FFF0B8",
+    motif:"happy"
+  }
+};
+
+function fallbackMotifSvg(motif){
+  if(motif === "blocks"){
+    return `
+      <g class="ico-fallback-art" stroke="#6E5258" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="28" y="60" width="28" height="28" rx="7" fill="#FFD6E8"/>
+        <rect x="62" y="60" width="28" height="28" rx="7" fill="#CDEFFD"/>
+        <rect x="45" y="34" width="28" height="28" rx="7" fill="#FFF0B8"/>
+        <circle cx="88" cy="40" r="9" fill="#BDE8CF"/>
+        <path d="M81 40c4-4 10-4 14 0" fill="none"/>
+      </g>`;
+  }
+  if(motif === "happy"){
+    return `
+      <g class="ico-fallback-art" stroke="#6E5258" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="60" cy="62" r="24" fill="#FFF7E8"/>
+        <circle cx="51" cy="58" r="2.8" fill="#6E5258" stroke="none"/>
+        <circle cx="69" cy="58" r="2.8" fill="#6E5258" stroke="none"/>
+        <circle cx="44" cy="64" r="4.5" fill="#FFD6E8" stroke="none"/>
+        <circle cx="76" cy="64" r="4.5" fill="#FFD6E8" stroke="none"/>
+        <path d="M53 67c3.5 4.5 10.5 4.5 14 0" fill="none"/>
+        <path d="M58 38c1-5 5-7 7-5-2 3 1 5 3 5" fill="none"/>
+        <path d="M27 40l3-7 3 7 7 3-7 3-3 7-3-7-7-3z" fill="#FFF0B8" stroke-width="2.2"/>
+        <path d="M90 36l2-5 2 5 5 2-5 2-2 5-2-5-5-2z" fill="#FFD6E8" stroke-width="2.2"/>
+      </g>`;
+  }
+  if(motif === "moon"){
+    return `
+      <g class="ico-fallback-art" stroke="#6E5258" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M72 36a26 26 0 1 0 14 44 21 21 0 0 1-14-44z" fill="#FFF0B8"/>
+        <circle cx="78" cy="48" r="3.5" fill="#FFD6E8" stroke="none"/>
+      </g>`;
+  }
+  if(motif === "hearts"){
+    return `
+      <g class="ico-fallback-art" stroke="#6E5258" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M60 80C44 68 36 58 36 48a12 12 0 0 1 24-2 12 12 0 0 1 24 2c0 10-8 20-24 32z" fill="#FFD6E8"/>
+      </g>`;
+  }
+  if(motif === "cloud"){
+    return `
+      <g class="ico-fallback-art" stroke="#6E5258" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M36 74h48a14 14 0 0 0 2-28 19 19 0 0 0-37-4 15 15 0 0 0-13 32z" fill="#FFFFFF"/>
+      </g>`;
+  }
+  return `
+    <g class="ico-fallback-art" stroke="#6E5258" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M60 32l7 19 20 7-20 7-7 19-7-19-20-7 20-7z" fill="#FFF0B8"/>
+    </g>`;
+}
+
+function renderIconMarkup(iconId, sizeClass){
+  const cfg = ICONS[iconId] || ICONS["happy-fine"];
+  return `
+    <span class="ico-box ${sizeClass}">
+      <svg class="ico-bg" viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M62 12c24-2 46 14 48 40 2 25-14 52-42 56-29 4-54-15-56-42-2-27 22-52 50-54z" fill="${cfg.blob}" opacity="0.58"/>
+        ${fallbackMotifSvg(cfg.motif)}
+      </svg>
+      <img src="${cfg.src}" alt="${cfg.alt}">
+    </span>`;
+}
+
+function wireIcons(root){
+  root.querySelectorAll(".ico-box img").forEach(img => {
+    const box = img.closest(".ico-box");
+    const markMissing = () => box && box.classList.add("is-missing");
+    img.addEventListener("error", markMissing, {once:true});
+    if(img.complete && img.naturalWidth === 0) markMissing();
+  });
+}
+
 /* ---------- Content: every tree James described ---------- */
 const NODES = {
   /* ----- Cranky / crying ----- */
-  cranky1:{type:"q",img:"cranky-crying",crumb:"He's cranky / crying",
+  cranky1:{type:"q",ico:"cranky-crying",crumb:"He's cranky / crying",
     q:"Is it past 12:30pm, and he hasn't napped yet?",
     hint:"He basically only cries when he's sleepy or wants screens. Diaper is not a crying reason.",
     yes:"crankyUpstairs",no:"crankyThumb"},
-  crankyUpstairs:{type:"q",img:"nap-bottle-bed",crumb:"He's cranky / crying",
+  crankyUpstairs:{type:"q",ico:"cranky-crying",crumb:"He's cranky / crying",
     q:"Hold him and carry him upstairs. Did he point to the bed?",
     hint:"He'll understand. Pointing at the bed means he wants to sleep.",
     yes:"nap",no:"crankyScreens"},
-  crankyThumb:{type:"q",img:"cuddle-hand",crumb:"He's cranky / crying",
+  crankyThumb:{type:"q",ico:"thumb-sucking",crumb:"He's cranky / crying",
     q:"Is his left thumb in his mouth, and his right hand reaching for your hand?",
     hint:"That's his cuddle signal.",
     yes:"cuddle",no:"crankyScreens"},
-  crankyScreens:{type:"q",img:"screens-tablet",crumb:"He's cranky / crying",
+  crankyScreens:{type:"q",ico:"screens-tablet",crumb:"He's cranky / crying",
     q:"Does he want screens?",
     hint:"This is the other big crying reason.",
     yes:"screensOk",no:"brother"},
 
-  nap:{type:"a",img:"nap-bottle-bed",crumb:"Nap time",title:"He wants to sleep",
+  nap:{type:"a",ico:"nap-bottle-bed",crumb:"Nap time",title:"He wants to sleep",
     lead:"Nap routine, in order:",
     items:[
       "<b>7 oz bottle of milk</b>, microwaved <b>45–50 seconds</b>.",
@@ -168,7 +490,7 @@ const NODES = {
     warn:["<b>Didn't finish the bottle? That's okay.</b> He tells you when he's full. Never force him to finish — if he's overstuffed, he'll vomit."],
     next:[{label:"Done — back to What's up?",to:"home"}]},
 
-  cuddle:{type:"a",img:"cuddle-hand",crumb:"Cuddle",title:"He wants a cuddle",
+  cuddle:{type:"a",ico:"cuddle-hand",crumb:"Cuddle",title:"He wants a cuddle",
     lead:"Thumb in, hand reaching — that's the signal.",
     items:[
       "Hold his <b>right hand</b> and let him settle in with you.",
@@ -178,7 +500,7 @@ const NODES = {
     next:[{label:"Done — back to What's up?",to:"home"},
           {label:"Still crying — check screens",to:"crankyScreens"}]},
 
-  brother:{type:"a",img:"brother-hug",crumb:"He's cranky / crying",title:"Try his brother",
+  brother:{type:"a",ico:"cuddle-hand",crumb:"He's cranky / crying",title:"Try his brother",
     lead:"Not sleepy, not screens, not a cuddle from you.",
     items:[
       "Sometimes he wants <b>his brother instead of you</b>. Bring him to Alistair or Arthur.",
@@ -188,7 +510,7 @@ const NODES = {
     next:[{label:"Check: is he hungry?",to:"hungry1"},
           {label:"Back to What's up?",to:"home",secondary:true}]},
 
-  screensOk:{type:"a",img:"screens-tablet",crumb:"Screens",title:"Screens are fine",
+  screensOk:{type:"a",ico:"screens-tablet",crumb:"Screens",title:"Screens are fine",
     lead:"Straight answer: yes.",
     items:[
       "<b>YouTube Kids</b> on the iPad.",
@@ -199,15 +521,15 @@ const NODES = {
     next:[{label:"Done — back to What's up?",to:"home"}]},
 
   /* ----- Hungry ----- */
-  hungry1:{type:"q",img:"hungry-highchair",crumb:"Is he hungry?",
+  hungry1:{type:"q",ico:"hungry-highchair",crumb:"Is he hungry?",
     q:"Is it close to 9am or close to 12pm?",
     hint:"9 is breakfast. 12 is lunch.",
     yes:"meal",no:"hungryChair"},
-  hungryChair:{type:"q",img:"hungry-highchair",crumb:"Is he hungry?",
+  hungryChair:{type:"q",ico:"hungry-highchair",crumb:"Is he hungry?",
     q:"Is he crawling toward his high chair, or climbing it on his own?",
     hint:"That's his hungry sign. He seats himself.",
     yes:"snack",no:"notHungry"},
-  meal:{type:"a",img:"snack-food",warnImg:"pizza-three",crumb:"Meal time",title:"It's a meal",
+  meal:{type:"a",ico:"snack-food",crumb:"Meal time",title:"It's a meal",
     lead:"Breakfast around 9, lunch around 12.",
     items:[
       "<b>Clip him into the chair every single time</b> — otherwise he'll jump out.",
@@ -215,9 +537,10 @@ const NODES = {
       "When he says he's full, he's full. Don't overstuff him — he'll vomit.",
     ],
     warn:["<b>Won't eat lunch?</b> Default to snacks. Or just order Domino's — no need to text his parents. Order <b>one all cheese, one pepperoni, one Hawaiian</b>. Alexander will eat the pepperoni on his own."],
+    warnIcon:"pizza-three",
     next:[{label:"Show me the snack list",to:"snack"},
           {label:"Done — back to What's up?",to:"home",secondary:true}]},
-  snack:{type:"a",img:"snack-food",crumb:"Snack time",title:"Snack time",
+  snack:{type:"a",ico:"snack-food",crumb:"Snack time",title:"Snack time",
     lead:"He climbed the chair — he's hungry. Clip him in first, every time.",
     items:[
       "<b>Drinkable yogurt</b> — shake it first.",
@@ -229,7 +552,7 @@ const NODES = {
     ],
     warn:["When he's full, he's done. Don't push more — overstuffed means vomit."],
     next:[{label:"Done — back to What's up?",to:"home"}]},
-  notHungry:{type:"a",img:"happy-fine",crumb:"Is he hungry?",title:"Probably not hungry",
+  notHungry:{type:"a",ico:"happy-fine",crumb:"Is he hungry?",title:"Probably not hungry",
     lead:"Not meal time, and he's not climbing the high chair.",
     items:[
       "He'll tell you — the high-chair climb is the sign to watch for.",
@@ -238,29 +561,29 @@ const NODES = {
     next:[{label:"Back to What's up?",to:"home"}]},
 
   /* ----- Diaper ----- */
-  diaper1:{type:"q",img:"diaper",crumb:"Is his diaper full?",
+  diaper1:{type:"q",ico:"diaper",crumb:"Is his diaper full?",
     q:"Is his diaper full — poop, or heavy?",
     hint:"He won't cry about it either way. You have to check. Morning and after nap are the regular changes.",
     yes:"diaperYes",no:"diaperNo"},
-  diaperYes:{type:"a",img:"diaper",crumb:"Diaper",title:"Change it. Duh.",
+  diaperYes:{type:"a",ico:"diaper",crumb:"Diaper",title:"Change it. Duh.",
     lead:"That's the whole answer.",
     items:["Wipes and diapers are <b>upstairs, in the basket on the table</b>."],
     next:[{label:"Done — back to What's up?",to:"home"}]},
-  diaperNo:{type:"a",img:"happy-fine",crumb:"Diaper",title:"Don't change it. Duh.",
+  diaperNo:{type:"a",ico:"diaper",crumb:"Diaper",title:"Don't change it. Duh.",
     lead:"That's also the whole answer.",
     items:["He doesn't react to a full diaper — he just gets changed often enough. Check again later, and after his nap."],
     next:[{label:"Done — back to What's up?",to:"home"}]},
 
   /* ----- Wandering ----- */
-  wander1:{type:"q",img:"wandering-crawling",crumb:"He's wandering",
+  wander1:{type:"q",ico:"wandering-crawling",crumb:"He's wandering",
     q:"Is he heading for his high chair?",
     hint:"Wandering usually has a destination. The chair means food.",
     yes:"snack",no:"wander2"},
-  wander2:{type:"q",img:"thumb-sucking",crumb:"He's wandering",
+  wander2:{type:"q",ico:"thumb-sucking",crumb:"He's wandering",
     q:"Is he sucking his thumb?",
     hint:"Thumb generally means fatigue.",
     yes:"thumbYes",no:"wanderOk"},
-  wanderOk:{type:"a",img:"wandering-crawling",crumb:"He's wandering",title:"He's just exploring",
+  wanderOk:{type:"a",ico:"happy-fine",crumb:"He's wandering",title:"He's just exploring",
     lead:"No hungry sign, no tired sign.",
     items:[
       "Follow him, play with him, let him wander — he's fine.",
@@ -270,11 +593,11 @@ const NODES = {
     next:[{label:"Back to What's up?",to:"home"}]},
 
   /* ----- Too much screens ----- */
-  screens1:{type:"q",img:"screens-tablet",crumb:"Too much screens?",
+  screens1:{type:"q",ico:"screens-tablet",crumb:"Too much screens?",
     q:"Has he been watching for 2–3 hours straight?",
     hint:"That's Alexander's limit.",
     yes:"screensStop",no:"screensOk"},
-  screensStop:{type:"a",img:"screen-break-play",crumb:"Screen break",title:"Everybody takes a break",
+  screensStop:{type:"a",ico:"screen-break-play",crumb:"Screen break",title:"Everybody takes a break",
     lead:"All three boys, at the same time.",
     items:[
       "Stop Alexander's screens <b>and</b> Alistair and Arthur's at the same moment.",
@@ -285,11 +608,11 @@ const NODES = {
     next:[{label:"Done — back to What's up?",to:"home"}]},
 
   /* ----- Thumb ----- */
-  thumb1:{type:"q",img:"thumb-sucking",crumb:"Sucking his thumb?",
+  thumb1:{type:"q",ico:"thumb-sucking",crumb:"Sucking his thumb?",
     q:"Is he sucking his thumb?",
     hint:"One of his clearest signals.",
     yes:"thumbYes",no:"thumbNo"},
-  thumbYes:{type:"a",img:"thumb-sucking",crumb:"Thumb signal",title:"He's getting tired",
+  thumbYes:{type:"a",ico:"thumb-sucking",crumb:"Thumb signal",title:"He's getting tired",
     lead:"Thumb-sucking generally means fatigue.",
     items:[
       "If it's <b>past 12:30pm</b> and he hasn't napped: hold him, carry him upstairs, and see if he points to the bed. Pointing means nap — 7 oz bottle, 45–50 seconds, in bed.",
@@ -298,13 +621,13 @@ const NODES = {
     ],
     next:[{label:"He's crying too — run that check",to:"cranky1"},
           {label:"Done — back to What's up?",to:"home",secondary:true}]},
-  thumbNo:{type:"a",img:"happy-fine",crumb:"Thumb signal",title:"Everything's fine",
+  thumbNo:{type:"a",ico:"happy-fine",crumb:"Thumb signal",title:"Everything's fine",
     lead:"No thumb, no fatigue signal.",
     items:["Carry on. Watch for the other signals: high chair (hungry), crying (sleepy or screens)."],
     next:[{label:"Back to What's up?",to:"home"}]},
 
   /* ----- Schedule ----- */
-  schedule:{type:"a",img:"schedule-clock",crumb:"Today's schedule",title:"Alexander's day",
+  schedule:{type:"a",ico:"schedule-clock",crumb:"Today's schedule",title:"Alexander's day",
     lead:"The whole day on one card.",
     items:[
       "<b>Morning:</b> diaper change.",
@@ -319,7 +642,7 @@ const NODES = {
     next:[{label:"Back to What's up?",to:"home"}]},
 
   /* ----- Older boys ----- */
-  older:{type:"a",img:"older-boys",crumb:"Older boys",title:"Alistair & Arthur",
+  older:{type:"a",ico:"older-boys",crumb:"Older boys",title:"Alistair & Arthur",
     lead:"The older two are easy.",
     items:[
       "They can play <b>all the games and iPads they want</b>.",
@@ -332,20 +655,24 @@ const NODES = {
 };
 
 const MENU = [
-  {to:"cranky1", img:"cranky-crying", t:"He's cranky / crying", d:"Sleepy, screens, or cuddle. That's basically it."},
-  {to:"hungry1", img:"hungry-highchair", t:"Is he hungry?", d:"Meal time, or the high-chair climb."},
-  {to:"diaper1", img:"diaper", t:"Is his diaper full?", d:"Yes: change it. No: don't. Duh."},
-  {to:"wander1", img:"wandering-crawling", t:"He's wandering", d:"Where's he headed? That tells you."},
-  {to:"screens1", img:"screens-tablet", t:"Too much screens?", d:"2–3 hours straight means everybody breaks."},
-  {to:"thumb1", img:"thumb-sucking", t:"Sucking his thumb?", d:"Thumb means tired. No thumb, all fine."},
-  {to:"schedule", img:"schedule-clock", t:"Today's schedule", d:"9 breakfast, 12 lunch, nap, bottle, wake-up.", wide:true},
-  {to:"older", img:"older-boys", t:"Older boys", d:"Alistair & Arthur: games, lunch, pee reminders.", wide:true},
+  {to:"cranky1", ico:"cranky-crying", tint:"tint-blush", t:"He's cranky / crying", d:"Sleepy, screens, or cuddle. That's basically it."},
+  {to:"hungry1", ico:"hungry-highchair", tint:"tint-butter", t:"Is he hungry?", d:"Meal time, or the high-chair climb."},
+  {to:"diaper1", ico:"diaper", tint:"tint-blue", t:"Is his diaper full?", d:"Yes: change it. No: don't. Duh."},
+  {to:"wander1", ico:"wandering-crawling", tint:"tint-mint", t:"He's wandering", d:"Where's he headed? That tells you."},
+  {to:"screens1", ico:"screens-tablet", tint:"tint-sky", t:"Too much screens?", d:"2–3 hours straight means everybody breaks."},
+  {to:"thumb1", ico:"thumb-sucking", tint:"tint-blush", t:"Sucking his thumb?", d:"Thumb means tired. No thumb, all fine."},
+  {to:"schedule", ico:"schedule-clock", tint:"tint-cream", t:"Today's schedule", d:"9 breakfast, 12 lunch, nap, bottle, wake-up.", wide:true},
+  {to:"older", ico:"older-boys", tint:"tint-mint", t:"Older boys", d:"Alistair & Arthur: games, lunch, pee reminders.", wide:true},
 ];
 
 /* ---------- Engine ---------- */
 const app = document.getElementById("app");
 const backBtn = document.getElementById("backBtn");
 const crumbEl = document.getElementById("crumb");
+const headerLogo = document.getElementById("headerLogo");
+headerLogo.outerHTML = renderIconMarkup("logo-thumb-decoder", "ico-logo");
+wireIcons(document.querySelector("header"));
+
 let history = [];
 let current = "home";
 
@@ -376,12 +703,15 @@ function renderHome(){
     <p class="whatsub">Pick what's happening. Then swipe <b>right for ✓ Yes</b>, <b>left for ✕ No</b> — or just tap the buttons.</p>
     <div class="menu">
       ${MENU.map((m,i)=>`
-        <button class="${m.wide?"wide":""}" style="animation-delay:${i*30}ms" data-to="${m.to}">
-          <img class="ico" src="assets/icons/${m.img}.webp" alt="">
-          <span class="t">${m.t}</span>
-          <span class="d">${m.d}</span>
+        <button type="button" class="${m.tint}${m.wide?" wide":""}" style="animation-delay:${i*30}ms" data-to="${m.to}">
+          ${renderIconMarkup(m.ico, "ico-menu")}
+          <span class="copy">
+            <span class="t">${m.t}</span>
+            <span class="d">${m.d}</span>
+          </span>
         </button>`).join("")}
     </div>`;
+  wireIcons(app);
   app.querySelectorAll("[data-to]").forEach(b =>
     b.addEventListener("click", () => go(b.dataset.to)));
 }
@@ -392,16 +722,17 @@ function renderQuestion(n){
       <div class="qcard" id="qcard">
         <div class="stamp no" id="stampNo">✕ NO</div>
         <div class="stamp yes" id="stampYes">✓ YES</div>
-        <img class="ico" src="assets/icons/${n.img}.webp" alt="">
+        ${renderIconMarkup(n.ico, "ico-hero")}
         <div class="q">${n.q}</div>
         ${n.hint ? `<div class="hint">${n.hint}</div>` : ""}
       </div>
       <div class="swipehint"><span>← swipe left: ✕ No</span><span>✓ Yes: swipe right →</span></div>
       <div class="yn">
-        <button class="no" id="btnNo">✕ No</button>
-        <button class="yes" id="btnYes">✓ Yes</button>
+        <button type="button" class="no" id="btnNo">✕ No</button>
+        <button type="button" class="yes" id="btnYes">✓ Yes</button>
       </div>
     </div>`;
+  wireIcons(app);
   document.getElementById("btnNo").addEventListener("click", () => go(n.no));
   document.getElementById("btnYes").addEventListener("click", () => go(n.yes));
   makeSwipeable(document.getElementById("qcard"), n);
@@ -447,19 +778,24 @@ function flyOut(card, dir, done){
 
 function renderAnswer(n){
   const items = (n.items||[]).map(i=>`<li>${i}</li>`).join("");
-  const warn = (n.warn||[]).map(i=>`<li class="warn">${i}</li>`).join("");
+  const warn = (n.warn||[]).map((i, idx)=>{
+    if(idx === 0 && n.warnIcon){
+      return `<li class="warn warn-with-img">${renderIconMarkup(n.warnIcon, "ico-inline")}<span class="warn-copy">${i}</span></li>`;
+    }
+    return `<li class="warn">${i}</li>`;
+  }).join("");
   app.innerHTML = `
     <div class="acard">
-      <img class="ico" src="assets/icons/${n.img}.webp" alt="">
+      <div class="ico-wrap">${renderIconMarkup(n.ico, "ico-hero")}</div>
       <h2>${n.title}</h2>
       ${n.lead ? `<p class="lead">${n.lead}</p>` : ""}
-      ${n.warnImg ? `<img class="warnimg" src="assets/icons/${n.warnImg}.webp" alt="Three mini pizzas: cheese, pepperoni and Hawaiian">` : ""}
       <ul>${items}${warn}</ul>
       <div class="actions">
-        ${(n.next||[{label:"Back to What's up?",to:"home"}]).map((a,i)=>
-          `<button class="${a.secondary?"secondary":""}" data-to="${a.to}">${a.label}</button>`).join("")}
+        ${(n.next||[{label:"Back to What's up?",to:"home"}]).map(a=>
+          `<button type="button" class="${a.secondary?"secondary":""}" data-to="${a.to}">${a.label}</button>`).join("")}
       </div>
     </div>`;
+  wireIcons(app);
   app.querySelectorAll("[data-to]").forEach(b =>
     b.addEventListener("click", () => {
       if(b.dataset.to === "home"){ history = []; go("home", false); }
