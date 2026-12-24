@@ -27,4 +27,4 @@ Live: https://zerononeex.github.io/the-thumb-decoder/
 7. Today's schedule
 8. Older boys (Alistair & Arthur)
 
-Single `index.html`, no build step, no accounts, no tracking.
+Pastel baby theme with 16 custom baby illustrations in `assets/icons/` (no emojis). Single `index.html`, no build step, no accounts, no tracking.
